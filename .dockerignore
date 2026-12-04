@@ -1,0 +1,29 @@
+# Local Python environments
+.venv/
+.venv312/
+venv/
+
+# Python caches
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# Git and editor files
+.git/
+.vscode/
+**/.DS_Store
+
+# Local credentials
+.env
+.env.*
+
+# Data and notebooks
+data/
+notebooks/
+
+# Experiment history
+mlruns/
+mlartifacts/
+
+# Local environment snapshot
+requirements-local.txt

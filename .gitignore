@@ -1,0 +1,29 @@
+# Python virtual environments
+.venv/
+.venv312/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Editor and macOS files
+.vscode/
+.DS_Store
+
+# Local data and experiment history
+/data/
+mlruns/
+mlartifacts/
+/artifacts/
+
+# Logs and local environment snapshot
+*.log
+requirements-local.txt
