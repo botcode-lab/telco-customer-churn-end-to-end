@@ -29,3 +29,10 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: botcode202301/telco-fastapi:latest
+
+      - name: Verify application imports on AMD64
+        run: |
+          docker pull botcode202301/telco-fastapi:latest
+          docker run --rm botcode202301/telco-fastapi:latest \
+            python -u -X faulthandler -c \
+            "import pandas; import pyarrow; from src.app.main import app; print('Application and model loaded successfully')"
