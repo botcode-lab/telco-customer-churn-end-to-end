@@ -36,3 +36,64 @@ jobs:
           docker run --rm botcode202301/telco-fastapi:latest \
             python -u -X faulthandler -c \
             "import pandas; import pyarrow; from src.app.main import app; print('Application and model loaded successfully')"
+
+      - name: Start container and check API health
+        run: |
+          docker run -d --name telco-api-test \
+            -p 127.0.0.1:8000:8000 \
+            botcode202301/telco-fastapi:latest
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:8000/; then
+              echo "API is responding"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs telco-api-test
+          exit 1
+
+      - name: Check prediction endpoint
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" \
+            --data '{
+              "gender": "Male",
+              "SeniorCitizen": 0,
+              "Partner": "Yes",
+              "Dependents": "No",
+              "tenure": 5,
+              "PhoneService": "Yes",
+              "MultipleLines": "No",
+              "InternetService": "Fiber optic",
+              "OnlineSecurity": "No",
+              "OnlineBackup": "Yes",
+              "DeviceProtection": "No",
+              "TechSupport": "No",
+              "StreamingTV": "Yes",
+              "StreamingMovies": "Yes",
+              "Contract": "Month-to-month",
+              "PaperlessBilling": "Yes",
+              "PaymentMethod": "Electronic check",
+              "MonthlyCharges": 70.35,
+              "TotalCharges": 350.75
+            }' \
+            --output prediction-response.json
+
+          python3 -c '
+          import json
+          with open("prediction-response.json") as f:
+              result = json.load(f)
+          print("API response:", result)
+          if result.get("prediction") not in ["Likely to churn", "Not likely to churn"]:
+              raise SystemExit("Prediction check failed")
+          print("Prediction check passed")
+          '
+
+      - name: Show logs and remove test container
+        if: always()
+        run: |
+          docker logs telco-api-test || true
+          docker rm -f telco-api-test || true
